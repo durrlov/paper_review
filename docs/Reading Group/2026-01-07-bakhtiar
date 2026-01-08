@@ -1,0 +1,169 @@
+# 2026-01-07 - Reading Group: <Topic or Paper Title>CDE: Curiosity-Driven Exploration for Efficient Reinforcement Learning in Large Language Models
+
+- **Presenter:** <Your Name>S M Bakhtiar
+- **Paper/Topic:** <Link to paper if available>[https://arxiv.org/pdf/2509.09675]
+- **PDF Slides:** [View on WM Box](<PASTE_WM_BOX_SHARE_LINK_HERE>)
+
+
+---
+
+## The Problem: Exploration in RLVR
+
+- RLVR methods like GRPO and PPO suffers from
+    - Premature Convergence
+    - Entropy Collapse
+
+- Entropy bonus and ε-greedy
+    - Inject randomness and make more stochastic
+
+- Count-based methods
+    - Computationally expensive matrix inversion
+    - Poor expressiveness of embeddings
+
+
+---
+
+## Solution: Intrinsic Curiosity Module
+- Introduces Curiosity-Driven Exploration (CDE) for LLMs
+
+- Motivated by Early Childhood Development
+- Formalizes Two types of Curiosity Signals
+- **Actor Curiosity:** 
+> Perplexity on its own generated response
+- **Critic Curiosity:**
+>Multi-head variance (disagreement) among critics' signals
+
+---
+
+## Exploration Guided by Actor Curiosity
+
+- Measure Surprise B<sub>actor</sub> (q, o)
+    - Negative average log-probability of generated responses
+
+    - Higher B<sub>actor</sub> (q, o) → Greater Surprise → Strong Reward for Exploration
+
+- Adaptive Clipping
+    - Cap bonus to prevent reward hacking while encouraging exploration.
+
+
+---
+
+- Intuitions
+
+![paper_03_fig_01](/docs/image/paper_03_fig_01.png)
+
+- Theoretical Foundation
+
+    - Among correct responses, trajectories with higher perplexity receive a larger relative probability **increase**.
+    - Among incorrect responses, trajectories with lower perplexity receive a larger relative probability **decrease**.
+
+
+---
+
+## Exploration Guided by Critic Curiosity
+
+- Bootstrap Ensemble
+    - K critics share an LLM backbone.
+    - Each trained on resampled trajectory subsets to approximate posterior distribution.
+
+- Variance as Signal
+    - Standard deviation across multi-heads quantifies uncertainty.
+    - High disagreement indicates underexplored regions.
+
+
+---
+
+![paper_03_fig_02](/docs/image/paper_03_fig_02.png)
+
+- Actor Roll-out
+    - Prompt → Generates different Responses → Responses Graded → Reward Score 
+
+- Actor Update
+    - Combines the standard PPO advantage with a new multi-head critic bonus
+    - Higher bonus given when Critics disagree
+    - Encourage exploration leading to uncertain/less-visited regions
+
+- Critic Update
+    - Collected roll-outs data in different without replacement subsets
+    - To ensure they stay diverse and maintain unique opinions
+
+
+---
+
+## Experiments and Results
+
+- Baselines: Compared against standard GRPO and PPO
+- Benchmarks: MATH, AMC23, AIME24, and AIME25
+- Model: Experiments conducted using Qwen3-4B-Base .
+
+![paper_03_tab_01](/docs/image/paper_03_tab_01.png)
+
+- Demonstrating consistent superiority.
+- +2.4 points improvement across dataset against GRPO/PPO
+- Multi-head PPO consistently outperformed single-head, with performance plateauing around 4 heads
+
+
+---
+
+- **Bonus Weight Decay is crucial**
+    - No decay maintains strong exploration throughout training 
+    - Staircase schedule reduces abruptly 
+    - Enabling strong exploration in early phase then reducing for final convergence 
+
+![paper_03_fig_03](/docs/image/paper_03_fig_03.png)
+
+- **Analysis of Entropy**
+    - Dynamics Alleviates entropy collapse, demonstrating its role in exploration 
+    - Staircase schedule yields more stable entropy trajectories 
+    - No Decay shows persistent fluctuations and fails to converge 
+
+![paper_03_fig_04](/docs/image/paper_03_fig_04.png)
+
+
+---
+
+
+- **Analysis of Calibration**
+    - GRPO with no PPL (a)
+        - Incorrect ones have higher perplexity initially than correct ones, but ultimately vanishes
+        - So, confidence no longer tracks correctness
+        - It reveals the Calibration Collapse phenomenon
+
+- GRPO with PPL bonus (b), the separation sustained throughout the training
+- So, not just more accurate, but more calibrated also
+
+![paper_03_fig_05](/docs/image/paper_03_fig_05.png)
+
+
+---
+
+- **Analysis of Dynamics of Bcritic**
+    - The averages decreases as training progresses
+    - The decline reflects that, leading to reduced disagreement among critic heads
+
+![paper_03_fig_06](/docs/image/paper_03_fig_06.png)
+
+
+---
+
+## Conclusion
+
+- Efficiency : Achieves exploration without heavy computation
+- Accuracy: Consistently outperforms strong baselines
+- Reliability: Mitigates Calibration Collapse
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
